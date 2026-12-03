@@ -191,7 +191,11 @@ one topic needs it typed once. B / I / U light up while
 the text at the cursor uses that style. **Ctrl+Tab** moves the typing
 cursor down to the next box (Heading → Front → Back → Notes, then
 round to the Heading; **Ctrl+Shift+Tab** goes up), and after **Add
-Card** it is back in the Front, ready for the next card. The cards you have added this
+Card** it is back in the Front, ready for the next card. Numbered
+points number themselves: start a line with **(1)** and Enter begins
+the next with **(2)**, and so on; Enter (or Backspace) on a line
+holding only its number ends the list, and **Shift+Enter** breaks a
+line without a new number. The cards you have added this
 session are listed down the right: click one to fix and redeploy it,
 or delete it; the thin ⟩ handle tucks the list away. The window is
 made to sit beside your notes: it is independent of Anki's main

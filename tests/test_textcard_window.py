@@ -467,6 +467,146 @@ def test_typing_cursor_goes_back_to_the_front_after_an_add(qapp, mw):
     dlg.close()
 
 
+# --- numbered lines: Enter carries "(1) " on to "(2) "
+
+_RETURN = textcard.Qt.Key.Key_Return
+
+
+def test_enter_on_a_numbered_line_starts_the_next_number(qapp, mw):
+    dlg = _focused(mw)
+    back = dlg.panel.back
+    back.setFocus()
+    QTest.keyClicks(back, "(1) The claim form is issued")
+    QTest.keyClick(back, _RETURN)
+    assert back.toPlainText() == "(1) The claim form is issued\n(2) "
+    QTest.keyClicks(back, "Permission is sought")
+    QTest.keyClick(back, _RETURN)
+    QTest.keyClicks(back, "Oral hearing")
+    assert back.toPlainText() == (
+        "(1) The claim form is issued\n"
+        "(2) Permission is sought\n"
+        "(3) Oral hearing"
+    )
+    # keypad Enter numbers too, and so do the Front and the Notes
+    keypad = textcard.Qt.KeyboardModifier.KeypadModifier
+    QTest.keyClick(back, textcard.Qt.Key.Key_Enter, keypad)
+    assert back.toPlainText().endswith("(3) Oral hearing\n(4) ")
+    for edit in (dlg.panel.front, dlg.panel.notes):
+        edit.setFocus()
+        QTest.keyClicks(edit, "  (9)\tx")  # indent and tab are kept
+        QTest.keyClick(edit, _RETURN)
+        assert edit.toPlainText() == "  (9)\tx\n  (10)\t"
+    dlg.close()
+
+
+def test_enter_on_an_empty_number_ends_the_list(qapp, mw):
+    dlg = _focused(mw)
+    front = dlg.panel.front
+    QTest.keyClicks(front, "(1) a")
+    QTest.keyClick(front, _RETURN)
+    QTest.keyClick(front, _RETURN)  # on "(2) ": the number goes
+    assert front.toPlainText() == "(1) a\n"
+    QTest.keyClicks(front, "Plain text")
+    QTest.keyClick(front, _RETURN)  # an ordinary line: plain Enter
+    assert front.toPlainText() == "(1) a\nPlain text\n"
+    dlg.close()
+
+
+def test_backspace_takes_an_empty_number_away_whole(qapp, mw):
+    dlg = _focused(mw)
+    front = dlg.panel.front
+    backspace = textcard.Qt.Key.Key_Backspace
+    QTest.keyClicks(front, "(1) a")
+    QTest.keyClick(front, _RETURN)
+    QTest.keyClick(front, backspace)
+    assert front.toPlainText() == "(1) a\n"
+    QTest.keyClick(front, backspace)  # then on up, as usual
+    assert front.toPlainText() == "(1) a"
+    QTest.keyClick(front, backspace)  # a line with text: one character
+    assert front.toPlainText() == "(1) "
+    front.clear()
+    QTest.keyClicks(front, "(1)")
+    QTest.keyClick(front, backspace)  # no space yet: just the bracket
+    assert front.toPlainText() == "(1"
+    dlg.close()
+
+
+def test_shift_enter_and_unnumbered_lines_get_no_number(qapp, mw):
+    dlg = _focused(mw)
+    front = dlg.panel.front
+    QTest.keyClicks(front, "See (1) below")
+    QTest.keyClick(front, _RETURN)
+    assert front.toPlainText() == "See (1) below\n"
+    front.clear()
+    QTest.keyClicks(front, "(1) a")
+    shift = textcard.Qt.KeyboardModifier.ShiftModifier
+    QTest.keyClick(front, _RETURN, shift)
+    QTest.keyClicks(front, "more of a")
+    assert "(2)" not in front.toPlainText()
+    QTest.keyClick(front, _RETURN)  # the item still carries on to (2)
+    assert front.toPlainText().endswith("more of a\n(2) ")
+    dlg.close()
+
+
+def test_enter_mid_list_splits_the_line_and_renumbers_below(qapp, mw):
+    dlg = _focused(mw)
+    front = dlg.panel.front
+    front.setPlainText("(1) ab\n(2) c\n(3) d\n\n(4) other list")
+    cursor = front.textCursor()
+    cursor.setPosition(len("(1) a"))
+    front.setTextCursor(cursor)
+    QTest.keyClick(front, _RETURN)
+    assert front.toPlainText() == (
+        "(1) a\n(2) b\n(3) c\n(4) d\n\n(4) other list"
+    )
+    # one Ctrl+Z takes the whole Enter back
+    ctrl = textcard.Qt.KeyboardModifier.ControlModifier
+    QTest.keyClick(front, textcard.Qt.Key.Key_Z, ctrl)
+    assert front.toPlainText() == "(1) ab\n(2) c\n(3) d\n\n(4) other list"
+    # Enter inside the number itself just breaks the line
+    cursor = front.textCursor()
+    cursor.setPosition(1)
+    front.setTextCursor(cursor)
+    QTest.keyClick(front, _RETURN)
+    assert front.toPlainText().startswith("(\n1) ab\n(2) c")
+    dlg.close()
+
+
+def test_the_new_number_matches_the_list_and_typing_keeps_its_style(
+    qapp, mw
+):
+    dlg = _focused(mw)
+    p = dlg.panel
+    ctrl = textcard.Qt.KeyboardModifier.ControlModifier
+    QTest.keyClicks(p.front, "(1) ")
+    QTest.keyClick(p.front, textcard.Qt.Key.Key_B, ctrl)
+    QTest.keyClicks(p.front, "bold")
+    QTest.keyClick(p.front, _RETURN)
+    assert _lit(p) == [True, False, False]  # still typing bold...
+    cursor = textcard.QTextCursor(p.front.document())
+    cursor.setPosition(len("(1) bold\n("))
+    assert not textcard._is_bold(cursor.charFormat())  # ...not the "(2)"
+    dlg.close()
+
+
+def test_a_number_left_on_the_last_line_stays_off_the_card(qapp, mw):
+    dlg = _focused(mw)
+    p = dlg.panel
+    QTest.keyClicks(p.front, "Steps?")
+    p.back.setFocus()
+    QTest.keyClicks(p.back, "(1) a")
+    QTest.keyClick(p.back, _RETURN)
+    QTest.keyClicks(p.back, "b")
+    QTest.keyClick(p.back, _RETURN)  # "(3) " left hanging
+    assert p.back.toPlainText().endswith("(3) ")
+
+    p.add_card()
+
+    back_html = mw.added[-1][2]
+    assert "(2) b" in back_html and "(3)" not in back_html
+    dlg.close()
+
+
 def test_a_window_parked_at_the_screen_edge_stays_on_screen(qapp, mw):
     dlg = _open(mw)
     avail = dlg.screen().availableGeometry()

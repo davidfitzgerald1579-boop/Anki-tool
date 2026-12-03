@@ -4,6 +4,28 @@ Each version below corresponds to a commit on the repository; the
 installed version is shown as `human_version` in
 `snip_occlusion/manifest.json`.
 
+## v0.34.0 — 2026-12-03
+
+- **Automatic numbering in text cards.** In the Front, Back or Notes
+  of the Ctrl+Shift+T window (and Use →, Write Card and fixing an
+  added card), start a line with `(1) ` and press Enter: the next
+  line starts with `(2) `, then `(3) `, and so on. The new number
+  matches the one above (its indent, the space or tab after it, and
+  its style); what you type after it keeps the style you were typing
+  in.
+- **Ending the list.** Enter on a line holding only its number
+  removes the number and leaves you on a plain line; Backspace there
+  removes the whole number in one go. Shift+Enter breaks a line
+  without starting a new number, and a line that does not start with
+  a number in brackets behaves as before.
+- **Adding a point mid-list renumbers the points below it**, so
+  pressing Enter after (1) in a (1)–(3) list gives (1)–(4) with no
+  number repeated. Enter in the middle of a line moves the rest of it
+  onto the new numbered line. One Ctrl+Z undoes the whole Enter.
+- A number left on its own on the last line (Enter after the final
+  point) is dropped when the card is added, so it never shows on the
+  card.
+
 ## v0.33.0 — 2026-11-03
 
 - **Claude as an AI provider.** "Suggest cards" can now use Claude

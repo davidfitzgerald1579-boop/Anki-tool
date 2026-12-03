@@ -81,14 +81,52 @@ def _state_source_image(state):
     return src
 
 
+# a numbered line: optional indent, the number in round brackets - "(1)"
+# - then the space(s) or tab before the text
+_NUMBER_RE = re.compile(r"^([ \t]*)\((\d{1,3})\)([ \t]*)")
+_PLAIN_KEY_MODS = (
+    Qt.KeyboardModifier.ControlModifier
+    | Qt.KeyboardModifier.ShiftModifier
+    | Qt.KeyboardModifier.AltModifier
+    | Qt.KeyboardModifier.MetaModifier
+)
+
+
+def _drop_trailing_empty_number(edit: QTextEdit) -> None:
+    """Take a last line holding only its number ("(4) ", left by Enter
+    after the final item) off the box, so it never reaches the card."""
+    doc = edit.document()
+    block = doc.lastBlock()
+    while block.previous().isValid() and not block.text().strip():
+        block = block.previous()  # past trailing blank lines
+    m = _NUMBER_RE.match(block.text())
+    if m is None or block.text()[m.end():].strip():
+        return
+    cursor = QTextCursor(doc)
+    prev = block.previous()
+    # from the end of the line above (taking the line break too)
+    cursor.setPosition(
+        prev.position() + prev.length() - 1 if prev.isValid() else 0
+    )
+    cursor.movePosition(
+        QTextCursor.MoveOperation.End, QTextCursor.MoveMode.KeepAnchor
+    )
+    cursor.removeSelectedText()
+
+
 class _CardEdit(QTextEdit):
-    """A field editor that always pastes as plain text.
+    """A field editor that pastes as plain text and numbers lines.
 
     Text copied from the source pane (or a web page) carries its
     colours and highlight backgrounds; pasted as-is they end up on the
     card. Inserting the plain text instead makes the paste take on the
     field's own font and style at the cursor - the B/I/U toolbar still
     formats normally afterwards.
+
+    Numbering: on a line that starts "(1) ", Enter starts the next line
+    with "(2) " (and moves any numbers below it on by one). Enter or
+    Backspace on a line holding only its number takes the number away,
+    ending the list. Shift+Enter breaks the line without a new number.
     """
 
     def insertFromMimeData(self, source) -> None:
@@ -96,6 +134,103 @@ class _CardEdit(QTextEdit):
             self.insertPlainText(source.text())
         else:
             super().insertFromMimeData(source)
+
+    def keyPressEvent(self, event) -> None:
+        if not event.modifiers() & _PLAIN_KEY_MODS:
+            key = event.key()
+            if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+                handled = self._number_next_line()
+            elif key == Qt.Key.Key_Backspace:
+                handled = self._remove_empty_number(backspace=True)
+            else:
+                handled = False
+            if handled:
+                event.accept()
+                return
+        super().keyPressEvent(event)
+
+    def _numbered_line(self):
+        """(cursor, block, match) when the typing cursor sits after the
+        number of a numbered line, with nothing selected; else None."""
+        cursor = self.textCursor()
+        if cursor.hasSelection():
+            return None
+        block = cursor.block()
+        m = _NUMBER_RE.match(block.text())
+        if m is None or cursor.positionInBlock() < m.end():
+            return None  # not numbered, or typing inside the number
+        return cursor, block, m
+
+    def _remove_empty_number(self, backspace: bool = False) -> bool:
+        """On a line holding only its number, take the number away."""
+        found = self._numbered_line()
+        if found is None:
+            return False
+        cursor, block, m = found
+        if block.text()[m.end():].strip():
+            return False  # the item has text
+        if backspace and not (
+            m.group(3) and cursor.positionInBlock() == len(block.text())
+        ):
+            return False  # "(4)" with no space yet: an ordinary backspace
+        cursor.setPosition(block.position())
+        cursor.movePosition(
+            QTextCursor.MoveOperation.EndOfBlock,
+            QTextCursor.MoveMode.KeepAnchor,
+        )
+        cursor.removeSelectedText()
+        self.setTextCursor(cursor)
+        return True
+
+    def _number_next_line(self) -> bool:
+        """Enter on a numbered line: a new line with the next number."""
+        found = self._numbered_line()
+        if found is None:
+            return False
+        cursor, block, m = found
+        if not block.text()[m.end():].strip():
+            return self._remove_empty_number()  # Enter on "(4) ": done
+        indent, number, gap = m.group(1), int(m.group(2)), m.group(3)
+        # the new number looks like this line's; the text typed after it
+        # keeps the style in use at the cursor
+        number_fmt = QTextCursor(block)
+        number_fmt.setPosition(block.position() + m.start(2))
+        number_fmt = number_fmt.charFormat()
+        typing_fmt = cursor.charFormat()
+        cursor.beginEditBlock()  # one Ctrl+Z takes the whole Enter back
+        cursor.insertBlock()
+        cursor.insertText(
+            "%s(%d)%s" % (indent, number + 1, gap or " "), number_fmt
+        )
+        cursor.setCharFormat(typing_fmt)
+        self._renumber_below(cursor.block(), indent, number, number + 1)
+        cursor.endEditBlock()
+        self.setTextCursor(cursor)
+        self.ensureCursorVisible()
+        return True
+
+    @staticmethod
+    def _renumber_below(block, indent: str, old: int, new: int) -> None:
+        """Move the numbers that followed `old` on by one, so a line
+        added mid-list leaves no number twice. Stops at the first line
+        that is not the next number of the same list."""
+        block = block.next()
+        while block.isValid():
+            m = _NUMBER_RE.match(block.text())
+            if (
+                m is None
+                or m.group(1) != indent
+                or int(m.group(2)) != old + 1
+            ):
+                return
+            old, new = old + 1, new + 1
+            c = QTextCursor(block)
+            c.setPosition(block.position() + m.start(2))
+            c.setPosition(
+                block.position() + m.end(2), QTextCursor.MoveMode.KeepAnchor
+            )
+            c.insertText(str(new), c.charFormat())
+            block = block.next()
 
 
 class _ReturnLineEdit(QLineEdit):
@@ -589,6 +724,8 @@ class TextCardPanel(QWidget):
         self.front.setFocus()
 
     def add_card(self) -> None:
+        for edit in (self.front, self.back, self.notes):
+            _drop_trailing_empty_number(edit)
         front = _body_html(self.front)
         if not front:
             showWarning(
