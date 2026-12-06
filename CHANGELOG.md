@@ -4,6 +4,19 @@ Each version below corresponds to a commit on the repository; the
 installed version is shown as `human_version` in
 `snip_occlusion/manifest.json`.
 
+## v0.36.0 — 2026-12-06
+
+- **A "🗑 Delete note" button on the review screen.** For the card
+  that is so easy you want it out of the deck: one click on the button
+  in the top right corner deletes the note you are reviewing and moves
+  on to the next card. No confirmation box; **Ctrl+Z** brings it back.
+  The **Delete** key still does the same.
+- The button is part of the card area, not Anki's bottom bar, so it
+  shows with theme add-ons that restyle the bar. It is faint until you
+  point at it; `review_delete_button: false` in the config hides it.
+- The right-click entry now reads "Delete this note" (it always
+  deleted the whole note).
+
 ## v0.35.0 — 2026-12-06
 
 - **Mark the bit of a card you got wrong.** While reviewing, on the

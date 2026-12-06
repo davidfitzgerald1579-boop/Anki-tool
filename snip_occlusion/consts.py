@@ -122,6 +122,9 @@ DEFAULT_CONFIG = {
     "text_card_stay_on_top": True,
     # the added-cards list on the right of the text card window
     "text_card_show_added": True,
+    # a "🗑 Delete note" button in the top right of the review screen
+    # (the Delete key does the same)
+    "review_delete_button": True,
     # missed parts, while reviewing: select the bit of the answer you
     # got wrong and press this key (or the "🎯 I missed this" button
     # that appears by the selection, or the right-click menu)
