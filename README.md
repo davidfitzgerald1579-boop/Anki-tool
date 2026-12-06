@@ -213,6 +213,24 @@ card") to remove a bad card instantly; **Shift+Delete** removes ALL
 cards made from the same slide image (after a confirmation) — including
 cards created by other occlusion tools like IOE. Ctrl+Z undoes either.
 
+**Got most of a card right but one bit wrong?** On the answer side,
+select the words you missed and press **H** (or click the
+**🎯 I missed this** button that pops up above the selection, or
+right-click → "🎯 I missed this bit"). That bit is highlighted on the
+card from then on — amber, then orange, then red the more often you
+miss it — so it is the first thing you check next time. It also gets
+a **drill card** of its own: the same question and the rest of the
+answer with the missed part as a gap, first in your new cards. The
+weak spot gets its own schedule while the main card keeps the
+progress you've earned on the rest, so rate the main card on what you
+did remember. Missing the same bit again counts it up and brings its
+drill back rather than making another. Works on this add-on's text
+cards and on Anki's own Basic and Cloze cards; highlights show on
+AnkiDroid and AnkiMobile too. Cards with a missed part are tagged
+`missed-part` (drills `missed-part::drill`), so a filtered deck on
+`tag:missed-part` goes over all your weak spots before the exam.
+Ctrl+Z undoes a mark.
+
 ## Configuration
 
 Tools → Add-ons → Snip Occlusion → Config. Options include the drag
@@ -230,6 +248,8 @@ snip_occlusion/
 ├── shapes.py         # pure-Python shape model (no Qt) + normalisation
 ├── color_utils.py    # majority-colour and local-background detection
 ├── notes.py          # note type management + note creation (no aqt)
+├── missed.py         # missed parts: highlight + drill card (no aqt)
+├── missed_review.py  # missed parts in the reviewer: H, 🎯 button, menu
 ├── template.py       # card templates: % -positioned mask divs + CSS
 ├── qgen.py           # AI card drafts: prompt, parsing, HTTP to the model
 ├── qgen_providers.py # where the model runs: local Ollama / hosted presets

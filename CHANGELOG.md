@@ -4,6 +4,42 @@ Each version below corresponds to a commit on the repository; the
 installed version is shown as `human_version` in
 `snip_occlusion/manifest.json`.
 
+## v0.35.0 — 2026-12-06
+
+- **Mark the bit of a card you got wrong.** While reviewing, on the
+  answer side, select the words you didn't remember and press **H**
+  (or click the **🎯 I missed this** button that appears above the
+  selection, or right-click / press `m` → "🎯 I missed this bit").
+  Works on any card with text: this add-on's text cards, Anki's own
+  Basic and Cloze cards, and the rest.
+- **The missed bit stays highlighted** on the card from then on, so
+  each time you check your answer you look at it first. The highlight
+  gets hotter each time you miss the same bit: amber, then orange, then
+  red (hover it on desktop to see "Missed 2 times"). It is saved in
+  the field itself, so it shows on AnkiDroid and AnkiMobile too.
+- **It gets a drill card of its own:** the same question and the rest
+  of the answer, with the missed part as a gap — "(2) brought promptly
+  and in any event […] of the grounds arising" — and the missed words
+  on the back. It goes into the same deck, first in your new cards, so
+  the weak spot gets its own schedule while the main card keeps the
+  progress you have earned on everything else. Rate the main card on
+  what you did remember.
+- **Missing the same bit again** counts it up and brings its existing
+  drill card back (due today if it was already learned) instead of
+  making a second one. A different bit of the same card gets its own
+  drill.
+- Cards with a missed part are tagged `missed-part`; their drill cards
+  `missed-part::drill`. Before the exam, a filtered deck on
+  `tag:missed-part` takes you through every card you have ever slipped
+  on.
+- One Ctrl+Z undoes the whole mark (highlight, tag and drill card).
+  "Clear this card's missed-part highlights" in the right-click menu
+  takes the highlights off a card later; its drill cards stay.
+- Settings in the config: `missed_part_shortcut` (default `h`; empty
+  turns the key off), `missed_part_button` (the floating button),
+  `missed_part_drill_card` (turn drill cards off to only highlight) and
+  `missed_part_tag`.
+
 ## v0.34.0 — 2026-12-03
 
 - **Automatic numbering in text cards.** In the Front, Back or Notes

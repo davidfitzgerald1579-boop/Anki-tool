@@ -265,6 +265,7 @@ def add_text_note(
     source_text: str = "",
     attach_source: bool = True,
     heading: str = "",
+    tags=None,
 ):
     """`source` is where the card came from: None, ready field HTML
     (a redeploy keeping the original note's source), or a
@@ -275,7 +276,7 @@ def add_text_note(
     `source_text` is ready field HTML for the highlighted source text
     (see source_trace_html); stored only when the field exists.
     `heading` is ready field HTML for the topic heading above the
-    question."""
+    question. `tags` is a list of tags for the new note."""
     nt = ensure_basic_note_type(
         col, attach_source=attach_source, with_heading=bool(heading)
     )
@@ -314,6 +315,8 @@ def add_text_note(
         note["Source Text"] = source_text
     if "Heading" in fields:
         note["Heading"] = heading
+    if tags:
+        note.tags = list(tags)
     col.add_note(note, deck_id)
     return note
 

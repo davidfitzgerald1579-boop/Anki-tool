@@ -122,6 +122,17 @@ DEFAULT_CONFIG = {
     "text_card_stay_on_top": True,
     # the added-cards list on the right of the text card window
     "text_card_show_added": True,
+    # missed parts, while reviewing: select the bit of the answer you
+    # got wrong and press this key (or the "🎯 I missed this" button
+    # that appears by the selection, or the right-click menu)
+    "missed_part_shortcut": "h",
+    "missed_part_button": True,
+    # also give each missed bit a gap-fill drill card of its own, first
+    # in the new cards
+    "missed_part_drill_card": True,
+    # tag for notes with a missed part; their drill cards get
+    # "<tag>::drill"
+    "missed_part_tag": "missed-part",
 }
 
 # Distinct colors used for group badges in the editor

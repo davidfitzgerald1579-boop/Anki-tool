@@ -130,6 +130,11 @@ def _review_shortcuts(state, shortcuts) -> None:
     if state == "review":
         shortcuts.append(("Delete", _delete_current_card))
         shortcuts.append(("Shift+Delete", _delete_all_cards_for_image))
+        from . import missed_review
+
+        key = missed_review.config().get("missed_part_shortcut") or ""
+        if key:
+            shortcuts.append((key, missed_review.mark_from_selection))
 
 
 def _reviewer_context_menu(reviewer, menu) -> None:
@@ -142,9 +147,37 @@ def _reviewer_context_menu(reviewer, menu) -> None:
     )
     qconnect(action_all.triggered, _delete_all_cards_for_image)
 
+    from . import missed_review
+
+    missed_review.add_menu_items(reviewer, menu)
+
+
+def _show_question(card) -> None:
+    from . import missed_review
+
+    missed_review.on_show_question(card)
+
+
+def _show_answer(card) -> None:
+    from . import missed_review
+
+    missed_review.on_show_answer(card)
+
+
+def _js_message(handled, message, context):
+    if not isinstance(message, str) or not message.startswith("snipMissed:"):
+        return handled
+    from . import missed_review
+
+    return missed_review.on_js_message(handled, message, context)
+
 
 if gui_hooks is not None:
     gui_hooks.main_window_did_init.append(_setup_menu)
     gui_hooks.editor_did_init_buttons.append(_setup_editor_button)
     gui_hooks.state_shortcuts_will_change.append(_review_shortcuts)
     gui_hooks.reviewer_will_show_context_menu.append(_reviewer_context_menu)
+    # missed parts: select what you got wrong on the answer, press H
+    gui_hooks.reviewer_did_show_question.append(_show_question)
+    gui_hooks.reviewer_did_show_answer.append(_show_answer)
+    gui_hooks.webview_did_receive_js_message.append(_js_message)
