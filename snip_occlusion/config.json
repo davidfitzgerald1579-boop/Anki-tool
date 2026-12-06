@@ -8,6 +8,7 @@
     "default_mode": "hag1",
     "nudge_step": 1,
     "nudge_step_large": 10,
+    "review_delete_button": true,
     "missed_part_shortcut": "h",
     "missed_part_button": true,
     "missed_part_drill_card": true,

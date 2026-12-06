@@ -80,19 +80,10 @@ def _open_text_card() -> None:
 
 
 def _delete_current_card() -> None:
-    """One-press deletion of the card being reviewed (undoable, Ctrl+Z)."""
-    from aqt.utils import tooltip
+    """One-press deletion of the note being reviewed (undoable, Ctrl+Z)."""
+    from . import review_delete
 
-    if mw.state != "review" or mw.reviewer.card is None:
-        return
-    card = mw.reviewer.card
-    note = card.note()
-    extra = ""
-    if len(note.cards()) > 1:
-        extra = " (its note had %d cards)" % len(note.cards())
-    mw.col.remove_notes([card.nid])
-    mw.reset()
-    tooltip("Card deleted%s — Ctrl+Z to undo" % extra)
+    review_delete.delete_current_note()
 
 
 def _delete_all_cards_for_image() -> None:
@@ -140,7 +131,7 @@ def _review_shortcuts(state, shortcuts) -> None:
 def _reviewer_context_menu(reviewer, menu) -> None:
     from aqt.utils import qconnect
 
-    action = menu.addAction("🗑 Delete this card\tDel")
+    action = menu.addAction("🗑 Delete this note\tDel")
     qconnect(action.triggered, _delete_current_card)
     action_all = menu.addAction(
         "🗑 Delete ALL cards from this image…\tShift+Del"
@@ -153,19 +144,27 @@ def _reviewer_context_menu(reviewer, menu) -> None:
 
 
 def _show_question(card) -> None:
-    from . import missed_review
+    from . import missed_review, review_delete
 
     missed_review.on_show_question(card)
+    review_delete.on_show(card)
 
 
 def _show_answer(card) -> None:
-    from . import missed_review
+    from . import missed_review, review_delete
 
     missed_review.on_show_answer(card)
+    review_delete.on_show(card)
 
 
 def _js_message(handled, message, context):
-    if not isinstance(message, str) or not message.startswith("snipMissed:"):
+    if not isinstance(message, str):
+        return handled
+    if message == "snipDeleteNote":
+        from . import review_delete
+
+        return review_delete.on_js_message(handled, message, context)
+    if not message.startswith("snipMissed:"):
         return handled
     from . import missed_review
 
@@ -177,7 +176,8 @@ if gui_hooks is not None:
     gui_hooks.editor_did_init_buttons.append(_setup_editor_button)
     gui_hooks.state_shortcuts_will_change.append(_review_shortcuts)
     gui_hooks.reviewer_will_show_context_menu.append(_reviewer_context_menu)
-    # missed parts: select what you got wrong on the answer, press H
+    # on the review screen: the 🗑 Delete note button, and missed parts
+    # (select what you got wrong on the answer, press H)
     gui_hooks.reviewer_did_show_question.append(_show_question)
     gui_hooks.reviewer_did_show_answer.append(_show_answer)
     gui_hooks.webview_did_receive_js_message.append(_js_message)

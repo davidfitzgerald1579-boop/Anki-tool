@@ -32,6 +32,11 @@
   delete it). The thin ⟩ / ⟨ handle beside the fields tucks the list
   away and brings it back, narrowing or widening the window by its
   width; the choice is remembered here. Default: `true`.
+- `review_delete_button`: show a "🗑 Delete note" button in the top
+  right corner of the review screen. One click deletes the note being
+  reviewed (every card of it), with no confirmation; Ctrl+Z brings it
+  back. The Delete key does the same whether or not the button is
+  shown. Default: `true`.
 - `missed_part_shortcut`: while reviewing, select the part of the
   answer you didn't remember and press this key to mark it as missed:
   it is highlighted on the card from then on (amber, orange, then red

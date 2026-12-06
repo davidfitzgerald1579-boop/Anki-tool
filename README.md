@@ -208,8 +208,9 @@ the window stays for the next one; unpinned, it closes itself as soon
 as the card is in (the "Card added" notice still shows). Untick it once
 and every Use → window after that behaves the same way.
 
-**During review:** press **Delete** (or right-click → "Delete this
-card") to remove a bad card instantly; **Shift+Delete** removes ALL
+**During review:** click **🗑 Delete note** in the top right corner
+(or press **Delete**, or right-click → "Delete this note") to remove a
+bad or too-easy card instantly; **Shift+Delete** removes ALL
 cards made from the same slide image (after a confirmation) — including
 cards created by other occlusion tools like IOE. Ctrl+Z undoes either.
 
@@ -248,6 +249,7 @@ snip_occlusion/
 ├── shapes.py         # pure-Python shape model (no Qt) + normalisation
 ├── color_utils.py    # majority-colour and local-background detection
 ├── notes.py          # note type management + note creation (no aqt)
+├── review_delete.py  # the 🗑 Delete note button on the review screen
 ├── missed.py         # missed parts: highlight + drill card (no aqt)
 ├── missed_review.py  # missed parts in the reviewer: H, 🎯 button, menu
 ├── template.py       # card templates: % -positioned mask divs + CSS
