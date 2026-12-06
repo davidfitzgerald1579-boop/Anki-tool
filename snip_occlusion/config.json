@@ -7,5 +7,9 @@
     "close_after_add": false,
     "default_mode": "hag1",
     "nudge_step": 1,
-    "nudge_step_large": 10
+    "nudge_step_large": 10,
+    "missed_part_shortcut": "h",
+    "missed_part_button": true,
+    "missed_part_drill_card": true,
+    "missed_part_tag": "missed-part"
 }

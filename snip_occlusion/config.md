@@ -32,6 +32,20 @@
   delete it). The thin ⟩ / ⟨ handle beside the fields tucks the list
   away and brings it back, narrowing or widening the window by its
   width; the choice is remembered here. Default: `true`.
+- `missed_part_shortcut`: while reviewing, select the part of the
+  answer you didn't remember and press this key to mark it as missed:
+  it is highlighted on the card from then on (amber, orange, then red
+  the more often you miss it) and gets a gap-fill drill card of its
+  own. Empty turns the key off (the button and the right-click menu
+  still work). Default: `"h"`.
+- `missed_part_button`: show a "🎯 I missed this" button above
+  whatever you select on the answer side. Default: `true`.
+- `missed_part_drill_card`: give each missed part a drill card — the
+  question and the rest of the answer with the missed part as a gap,
+  first in the new cards, in the same deck. `false` only highlights.
+  Default: `true`.
+- `missed_part_tag`: the tag put on notes with a missed part; their
+  drill cards get `<tag>::drill`. Default: `"missed-part"`.
 - `close_after_add`: close the dialog after adding cards instead of
   clearing it for the next snip. Default: `false`.
 - `default_mode`: `"hag1"` (Hide All, Guess One) or `"hog1"`
