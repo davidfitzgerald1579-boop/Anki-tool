@@ -12,5 +12,10 @@
     "missed_part_shortcut": "h",
     "missed_part_button": true,
     "missed_part_drill_card": true,
-    "missed_part_tag": "missed-part"
+    "missed_part_tag": "missed-part",
+    "dont_get_shortcut": "?",
+    "dont_get_button": true,
+    "dont_get_suspend": true,
+    "dont_get_reminders": true,
+    "dont_get_tag": "dont-get-it"
 }

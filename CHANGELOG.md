@@ -4,6 +4,45 @@ Each version below corresponds to a commit on the repository; the
 installed version is shown as `human_version` in
 `snip_occlusion/manifest.json`.
 
+## v0.37.0 — 2026-12-07
+
+- **Set aside a card you don't understand.** Rereading a card that
+  makes no sense doesn't help, and failing it again and again only
+  drills the words. While reviewing, press **?** (or click the new
+  **🤔 Don't get it** button beside 🗑 Delete note, or right-click →
+  "🤔 I don't get this card — set it aside"). The card leaves your
+  reviews and the next card comes up. **Ctrl+Z** undoes.
+- **Something brings you back to it.** When the review session ends,
+  a question offers to go through the cards you set aside now; say
+  Later and the Decks screen and the deck overview show "🤔 2 cards
+  you don't get yet — make sense of them" as a link until the list
+  is empty. Cards still waiting from an earlier day are offered again
+  once a day. The list is also under **Tools → Snip Occlusion — Cards
+  I Don't Get Yet…**.
+- **The "Cards I don't get yet" window** takes them one at a time,
+  longest waiting first: the card (heading, question, answer, notes),
+  **Show the source** for the slide it came from, and a box for what
+  doesn't make sense. **✨ Explain it** asks the AI you chose in
+  ⚙ Settings → AI model to explain the card in plain English: what it
+  says, why, a worked example (both sides of a contrast, with the same
+  numbers) and a line to remember it by, answering what you typed
+  first.
+- **📌 Keep it on the card** puts the explanation on the back of the
+  card, folded under a "💡 Explanation" button so it doesn't give the
+  answer away (it opens on AnkiDroid and AnkiMobile too). It goes in
+  the Notes field of text cards, Back Extra of cloze cards, the Back
+  of Basic cards; keeping a new one replaces the old.
+- **✅ Got it — back into reviews** takes the card off the list: a
+  card you had been reviewing is due again today, so you test the new
+  understanding while it is fresh, and a new card goes to the front
+  of your new cards. **✎ Edit card** opens it in the browser to
+  rewrite it in your own words or split it up.
+- The list is the tag `dont-get-it` on the notes, so it syncs like
+  any tag. Settings in the config: `dont_get_shortcut` (default `?`;
+  empty turns the key off), `dont_get_button`, `dont_get_suspend`
+  (`false` keeps a set-aside card in your reviews and only lists it),
+  `dont_get_reminders` and `dont_get_tag`.
+
 ## v0.36.0 — 2026-12-06
 
 - **A "🗑 Delete note" button on the review screen.** For the card

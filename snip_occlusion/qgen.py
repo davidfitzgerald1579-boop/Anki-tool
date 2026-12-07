@@ -402,6 +402,36 @@ def answer_question(
     return card
 
 
+def complete(prompt: str, config: dict, reply_cards: int = 4) -> str:
+    """Blocking call: a free-text prompt -> the model's reply as text.
+
+    For prompts whose answer is prose, not a card list (e.g. the "Cards
+    I don't get yet" explanations). `reply_cards` sizes the reply cap
+    the open models get, as for that many cards; Claude uses the max
+    output setting as always. A reasoning model's <think> block is
+    left in; callers drop it. Raises QGenError.
+    """
+    if not (prompt or "").strip():
+        raise QGenError("Nothing to send to the AI.")
+    cfg = dict(config)
+    cfg[_REPLY_CARDS_KEY] = max(1, int(reply_cards))
+    try:
+        target = qgen_providers.resolve(cfg)
+    except qgen_providers.UnknownProvider as exc:
+        raise QGenError(
+            'Unknown "qgen_provider" %r in the add-on config. '
+            "Use one of: %s."
+            % (str(exc), ", ".join(qgen_providers.valid_providers()))
+        )
+    reply = _chat(target, cfg, prompt)
+    if not re.sub(r"(?is)<think>.*?</think>", "", reply or "").strip():
+        raise QGenError(
+            "The AI sent back an empty reply (it may have been cut off) "
+            "- try again."
+        )
+    return reply
+
+
 def _mode_spec(mode) -> dict | None:
     if not mode:
         return None

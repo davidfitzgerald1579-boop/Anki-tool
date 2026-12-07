@@ -136,6 +136,20 @@ DEFAULT_CONFIG = {
     # tag for notes with a missed part; their drill cards get
     # "<tag>::drill"
     "missed_part_tag": "missed-part",
+    # cards you don't get: this key (or the "🤔 Don't get it" button,
+    # or the right-click menu) sets the card being reviewed aside, out
+    # of the reviews, until it is made sense of in the "Cards I don't
+    # get yet" window (Tools menu)
+    "dont_get_shortcut": "?",
+    "dont_get_button": True,
+    # suspend a card set aside (False: it stays in the reviews and is
+    # only put on the list)
+    "dont_get_suspend": True,
+    # ask at the end of a review session, and link from the Decks
+    # screen and deck overview, while any are waiting
+    "dont_get_reminders": True,
+    # the tag that puts a note on the list
+    "dont_get_tag": "dont-get-it",
 }
 
 # Distinct colors used for group badges in the editor
