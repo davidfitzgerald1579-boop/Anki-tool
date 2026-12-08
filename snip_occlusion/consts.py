@@ -125,6 +125,14 @@ DEFAULT_CONFIG = {
     # a "🗑 Delete note" button in the top right of the review screen
     # (the Delete key does the same)
     "review_delete_button": True,
+    # two "➕ Add to <deck>" buttons in the top left of the review
+    # screen: each adds a fresh copy of the card (a new card, no review
+    # history) to its deck. A deck is named in full ("SQE1::FLK1::FLK1
+    # Numbers") or by its own name ("FLK1 Numbers"); the ▾ beside a
+    # button picks it from all decks and saves it here
+    "review_copy_buttons": True,
+    "review_copy_deck_1": "FLK1 Numbers",
+    "review_copy_deck_2": "FLK2 Numbers",
     # missed parts, while reviewing: select the bit of the answer you
     # got wrong and press this key (or the "🎯 I missed this" button
     # that appears by the selection, or the right-click menu)

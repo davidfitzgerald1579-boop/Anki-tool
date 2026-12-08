@@ -138,23 +138,26 @@ def _reviewer_context_menu(reviewer, menu) -> None:
     )
     qconnect(action_all.triggered, _delete_all_cards_for_image)
 
-    from . import missed_review
+    from . import missed_review, review_copy
 
     missed_review.add_menu_items(reviewer, menu)
+    review_copy.add_menu_items(reviewer, menu)
 
 
 def _show_question(card) -> None:
-    from . import missed_review, review_delete
+    from . import missed_review, review_copy, review_delete
 
     missed_review.on_show_question(card)
     review_delete.on_show(card)
+    review_copy.on_show(card)
 
 
 def _show_answer(card) -> None:
-    from . import missed_review, review_delete
+    from . import missed_review, review_copy, review_delete
 
     missed_review.on_show_answer(card)
     review_delete.on_show(card)
+    review_copy.on_show(card)
 
 
 def _js_message(handled, message, context):
@@ -164,6 +167,10 @@ def _js_message(handled, message, context):
         from . import review_delete
 
         return review_delete.on_js_message(handled, message, context)
+    if message.startswith("snipCopy:"):
+        from . import review_copy
+
+        return review_copy.on_js_message(handled, message, context)
     if not message.startswith("snipMissed:"):
         return handled
     from . import missed_review
@@ -176,8 +183,9 @@ if gui_hooks is not None:
     gui_hooks.editor_did_init_buttons.append(_setup_editor_button)
     gui_hooks.state_shortcuts_will_change.append(_review_shortcuts)
     gui_hooks.reviewer_will_show_context_menu.append(_reviewer_context_menu)
-    # on the review screen: the 🗑 Delete note button, and missed parts
-    # (select what you got wrong on the answer, press H)
+    # on the review screen: the 🗑 Delete note button, the two
+    # ➕ Add to <deck> buttons, and missed parts (select what you got
+    # wrong on the answer, press H)
     gui_hooks.reviewer_did_show_question.append(_show_question)
     gui_hooks.reviewer_did_show_answer.append(_show_answer)
     gui_hooks.webview_did_receive_js_message.append(_js_message)

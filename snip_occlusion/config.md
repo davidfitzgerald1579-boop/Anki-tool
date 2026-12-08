@@ -37,6 +37,22 @@
   reviewed (every card of it), with no confirmation; Ctrl+Z brings it
   back. The Delete key does the same whether or not the button is
   shown. Default: `true`.
+- `review_copy_buttons`: show two "➕ Add to <deck>" buttons in the top
+  left corner of the review screen. Each adds a copy of the card being
+  reviewed to its deck as a brand new card with no review history (the
+  original is left as it is); Ctrl+Z undoes. If the deck already has
+  that card, you're asked before a second copy goes in. The
+  right-click / More menu offers the same copies (and a one-off "Add a
+  copy to another deck…") whether or not the buttons are shown.
+  Default: `true`.
+- `review_copy_deck_1` / `review_copy_deck_2`: the deck the top and
+  the second button add to. Either the full name
+  (`"SQE1::FLK1::FLK1 Numbers"`) or just the deck's own name
+  (`"FLK1 Numbers"`), which finds the deck wherever it sits in your
+  deck tree as long as only one deck has that name. Easiest set with
+  the ▾ beside each button: it lists every deck and saves the one you
+  pick here, so the button keeps it after Anki restarts and add-on
+  updates. Defaults: `"FLK1 Numbers"` / `"FLK2 Numbers"`.
 - `missed_part_shortcut`: while reviewing, select the part of the
   answer you didn't remember and press this key to mark it as missed:
   it is highlighted on the card from then on (amber, orange, then red
