@@ -22,7 +22,7 @@ import json
 from aqt import mw
 from aqt.utils import askUser, tooltip
 
-from . import copy_card, missed
+from . import copy_card, dontget, missed
 from .consts import ADDON_NAME, DEFAULT_CONFIG
 
 CMD = "snipCopy:"
@@ -132,6 +132,10 @@ def _missed_tag(cfg: dict) -> str:
     return (cfg.get("missed_part_tag") or missed.DEFAULT_TAG).strip()
 
 
+def _dont_get_tag(cfg: dict) -> str:
+    return dontget.clean_tag(cfg.get("dont_get_tag"))
+
+
 def _eval(js: str) -> None:
     try:
         mw.reviewer.web.eval(js)
@@ -232,8 +236,13 @@ def copy_current(deck_id: int, deck_name: str, slot=None, label=None) -> None:
         if not askUser(ask, parent=mw, defaultno=True, title=ADDON_NAME):
             return
     try:
+        cfg = config()
         dup = copy_card.copy_note(
-            mw.col, note, deck_id, missed_tag=_missed_tag(config())
+            mw.col,
+            note,
+            deck_id,
+            missed_tag=_missed_tag(cfg),
+            dont_get_tag=_dont_get_tag(cfg),
         )
     except Exception as exc:  # never let a review session crash over this
         tooltip("Couldn't copy the card: %s" % _esc(str(exc)))

@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from anki.collection import Collection
 
-from snip_occlusion import copy_card, missed
+from snip_occlusion import copy_card, dontget, missed
 from snip_occlusion import notes as notes_mod
 from snip_occlusion.shapes import Shape
 
@@ -128,6 +128,36 @@ def test_a_custom_missed_part_tag_stays_behind_too(col):
         col, note, col.decks.id(NUMBERS), missed_tag="weak"
     )
     assert dup.tags == ["weakness"]
+
+
+def test_a_copy_does_not_join_the_list_of_cards_you_dont_get(col):
+    # one cloze card set aside puts its note on the list, while the
+    # note's other card is still reviewed - and can be copied
+    note = col.new_note(col.models.by_name("Cloze"))
+    note["Text"] = (
+        "Small claims up to {{c1::£10,000}}; fast track up to "
+        "{{c2::£25,000}}"
+    )
+    note.tags = ["DR"]
+    col.add_note(note, col.decks.id(HOME))
+    first = min(note.cards(), key=lambda c: c.ord)
+    dontget.set_aside(col, first)
+    note = col.get_note(note.id)
+    assert note.has_tag(dontget.DEFAULT_TAG)
+
+    dup = copy_card.copy_note(col, note, col.decks.id(NUMBERS))
+
+    assert dup.tags == ["DR"]
+    assert dontget.waiting(col) == [note.id]  # the original alone
+    assert all(c.queue == 0 for c in dup.cards())  # new, none suspended
+
+
+def test_a_custom_dont_get_it_tag_stays_behind_too(col):
+    note = _text_note(col, tags=["Huh", "huh::later", "huhu"])
+    dup = copy_card.copy_note(
+        col, note, col.decks.id(NUMBERS), dont_get_tag="huh"
+    )
+    assert dup.tags == ["huhu"]
 
 
 def test_every_card_of_the_note_is_copied(col):
