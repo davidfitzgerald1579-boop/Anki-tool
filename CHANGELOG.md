@@ -4,6 +4,37 @@ Each version below corresponds to a commit on the repository; the
 installed version is shown as `human_version` in
 `snip_occlusion/manifest.json`.
 
+## v0.37.0 — 2026-12-08
+
+- **"➕ Add to FLK1 Numbers" and "➕ Add to FLK2 Numbers" buttons on
+  the review screen.** One click adds a copy of the card you are
+  reviewing to that deck as a brand new card: the same note type,
+  fields and tags, but none of the original's review history (no
+  reviews, interval or lapses). The original stays where it was and
+  keeps its own progress. The button briefly reads "✓ Added to …";
+  **Ctrl+Z** takes the copy away again.
+- **Any deck, remembered.** The **▾** beside each button opens Anki's
+  deck chooser with every deck (type to filter, or add a new deck).
+  The deck you pick is saved in the add-on's config, so the button
+  keeps it after Anki restarts and after add-on updates. Out of the
+  box the buttons look for decks called "FLK1 Numbers" and "FLK2
+  Numbers", wherever they sit in your deck tree.
+- **No accidental doubles.** If that deck already has a copy of the
+  card (or the card itself), you are asked before another goes in.
+- What stays behind with the original: Anki's leech and marked tags,
+  and missed-part highlights and tags (they count how often the
+  original was missed). A note with several cards (a Cloze with c1 and
+  c2) is copied with all of them, as Anki's own Create Copy does.
+  Image occlusion copies stay tied to their slide, so editing its
+  boxes with ✂ updates the copy too, and Shift+Delete ("all cards
+  from this image") counts the copy among them.
+- The buttons sit in the top left corner of the card area, faint
+  until you point at them. The right-click / More menu has the same
+  two entries plus "➕ Add a copy to another deck…" for a one-off copy
+  anywhere. `review_copy_buttons: false` in the config hides the
+  buttons; `review_copy_deck_1` / `review_copy_deck_2` hold their
+  decks.
+
 ## v0.36.0 — 2026-12-06
 
 - **A "🗑 Delete note" button on the review screen.** For the card

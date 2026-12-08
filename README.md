@@ -214,6 +214,18 @@ bad or too-easy card instantly; **Shift+Delete** removes ALL
 cards made from the same slide image (after a confirmation) — including
 cards created by other occlusion tools like IOE. Ctrl+Z undoes either.
 
+**Want a card in a second deck too?** Two buttons in the top left
+corner of the review screen, **➕ Add to FLK1 Numbers** and **➕ Add to
+FLK2 Numbers**, each add a copy of the card you're reviewing to that
+deck as a brand new card. None of the original's review history comes
+with it, and the original stays where it is with its progress intact.
+Click the **▾** beside a button to point it at any other deck (type to
+filter; the chooser can add a new deck too). The choice is saved, so
+the button keeps it after Anki restarts. If the deck already has that
+card, you're asked before a second copy goes in. Ctrl+Z undoes a copy.
+The same entries, plus a one-off "Add a copy to another deck…", are in
+the right-click / More menu.
+
 **Got most of a card right but one bit wrong?** On the answer side,
 select the words you missed and press **H** (or click the
 **🎯 I missed this** button that pops up above the selection, or
@@ -250,6 +262,8 @@ snip_occlusion/
 ├── color_utils.py    # majority-colour and local-background detection
 ├── notes.py          # note type management + note creation (no aqt)
 ├── review_delete.py  # the 🗑 Delete note button on the review screen
+├── copy_card.py      # copy a card into another deck as a fresh card (no aqt)
+├── review_copy.py    # the two ➕ Add to <deck> buttons on the review screen
 ├── missed.py         # missed parts: highlight + drill card (no aqt)
 ├── missed_review.py  # missed parts in the reviewer: H, 🎯 button, menu
 ├── template.py       # card templates: % -positioned mask divs + CSS
