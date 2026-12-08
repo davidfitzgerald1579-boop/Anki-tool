@@ -165,6 +165,20 @@ def test_each_button_copies_the_card_to_its_deck(env):
     assert env.asked == []  # nothing to ask the first time
 
 
+def test_the_configured_dont_get_it_tag_stays_behind(env):
+    # a card kept in the reviews while on the "don't get it" list
+    # (dont_get_suspend off), under a tag of the student's own
+    env.config["dont_get_tag"] = "Confused about"
+    note = env.col.get_note(env.note.id)
+    note.tags = ["Confused_about", "Disclosure"]
+    env.col.update_note(note)
+
+    _send(env, "snipCopy:go:0")
+
+    (copy1,) = _notes_in(env, env.flk1)
+    assert env.col.get_note(copy1).tags == ["Disclosure"]
+
+
 def test_a_second_copy_to_the_same_deck_is_asked_about(env):
     _send(env, "snipCopy:go:0")
     env.answers.append(False)

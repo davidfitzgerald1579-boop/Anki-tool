@@ -72,6 +72,12 @@ def _setup_menu() -> None:
     qconnect(text_action.triggered, _open_text_card)
     mw.form.menuTools.addAction(text_action)
 
+    from . import dontget_review
+
+    dont_get_action = QAction(dontget_review.MENU_LABEL, mw)
+    qconnect(dont_get_action.triggered, dontget_review.open_window)
+    mw.form.menuTools.addAction(dont_get_action)
+
 
 def _open_text_card() -> None:
     from .textcard import open_text_card_dialog
@@ -126,6 +132,11 @@ def _review_shortcuts(state, shortcuts) -> None:
         key = missed_review.config().get("missed_part_shortcut") or ""
         if key:
             shortcuts.append((key, missed_review.mark_from_selection))
+        from . import dontget_review
+
+        key = dontget_review.config().get("dont_get_shortcut") or ""
+        if key:
+            shortcuts.append((key, dontget_review.set_aside_current))
 
 
 def _reviewer_context_menu(reviewer, menu) -> None:
@@ -138,25 +149,30 @@ def _reviewer_context_menu(reviewer, menu) -> None:
     )
     qconnect(action_all.triggered, _delete_all_cards_for_image)
 
-    from . import missed_review, review_copy
+    from . import dontget_review, missed_review, review_copy
 
     missed_review.add_menu_items(reviewer, menu)
+    dontget_review.add_menu_items(reviewer, menu)
+    # its own group, after a separator
     review_copy.add_menu_items(reviewer, menu)
 
 
 def _show_question(card) -> None:
-    from . import missed_review, review_copy, review_delete
+    from . import dontget_review, missed_review, review_copy, review_delete
 
     missed_review.on_show_question(card)
     review_delete.on_show(card)
+    # after the 🗑 button: the 🤔 one takes its place beside it
+    dontget_review.on_show(card)
     review_copy.on_show(card)
 
 
 def _show_answer(card) -> None:
-    from . import missed_review, review_copy, review_delete
+    from . import dontget_review, missed_review, review_copy, review_delete
 
     missed_review.on_show_answer(card)
     review_delete.on_show(card)
+    dontget_review.on_show(card)
     review_copy.on_show(card)
 
 
@@ -171,11 +187,33 @@ def _js_message(handled, message, context):
         from . import review_copy
 
         return review_copy.on_js_message(handled, message, context)
+    if message.startswith("snipDontGet:"):
+        from . import dontget_review
+
+        return dontget_review.on_js_message(handled, message, context)
     if not message.startswith("snipMissed:"):
         return handled
     from . import missed_review
 
     return missed_review.on_js_message(handled, message, context)
+
+
+def _state_changed(new_state, old_state) -> None:
+    from . import dontget_review
+
+    dontget_review.on_state_change(new_state, old_state)
+
+
+def _deck_browser_content(deck_browser, content) -> None:
+    from . import dontget_review
+
+    dontget_review.on_deck_browser_content(deck_browser, content)
+
+
+def _overview_content(overview, content) -> None:
+    from . import dontget_review
+
+    dontget_review.on_overview_content(overview, content)
 
 
 if gui_hooks is not None:
@@ -189,3 +227,9 @@ if gui_hooks is not None:
     gui_hooks.reviewer_did_show_question.append(_show_question)
     gui_hooks.reviewer_did_show_answer.append(_show_answer)
     gui_hooks.webview_did_receive_js_message.append(_js_message)
+    # cards you don't get: 🤔 / ? sets one aside while reviewing; when
+    # the session ends you're offered them, and the Decks screen and
+    # deck overview link to them until each is made sense of
+    gui_hooks.state_did_change.append(_state_changed)
+    gui_hooks.deck_browser_will_render_content.append(_deck_browser_content)
+    gui_hooks.overview_will_render_content.append(_overview_content)

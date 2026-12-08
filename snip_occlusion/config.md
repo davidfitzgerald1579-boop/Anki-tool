@@ -67,6 +67,24 @@
   Default: `true`.
 - `missed_part_tag`: the tag put on notes with a missed part; their
   drill cards get `<tag>::drill`. Default: `"missed-part"`.
+- `dont_get_shortcut`: while reviewing, press this key on a card you
+  don't understand to set it aside: it goes on the "Cards I don't get
+  yet" list (Tools menu) to be made sense of later, with an AI
+  explanation. Empty turns the key off (the button and the
+  right-click menu still work). Default: `"?"`.
+- `dont_get_button`: show a "🤔 Don't get it" button beside the
+  "🗑 Delete note" one on the review screen. Default: `true`.
+- `dont_get_suspend`: take a card you set aside out of your reviews
+  (suspend it) until you press "✅ Got it" in the window, which brings
+  it back due today. `false` leaves it in your reviews and only puts
+  it on the list. Default: `true`.
+- `dont_get_reminders`: when a review session ends with cards set
+  aside, ask whether to go through them now (each time new ones were
+  set aside, otherwise once a day), and show how many are waiting,
+  as a link, on the Decks screen and the deck overview. Default:
+  `true`.
+- `dont_get_tag`: the tag that puts a note on the list. Default:
+  `"dont-get-it"`.
 - `close_after_add`: close the dialog after adding cards instead of
   clearing it for the next snip. Default: `false`.
 - `default_mode`: `"hag1"` (Hide All, Guess One) or `"hog1"`

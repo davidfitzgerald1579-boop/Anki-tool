@@ -6,16 +6,17 @@ the note being reviewed to a deck of the student's choosing - say
 a new note of the same note type with the same fields and tags, so it
 looks exactly like the original, but it has none of the original's
 history: no reviews, no interval, no lapses. What only records how the
-original went stays behind too: Anki's "leech" and "marked" tags, and
-the missed-part highlights and tags that count how often the original
-was missed (missed.py).
+original went stays behind too: Anki's "leech" and "marked" tags, the
+missed-part highlights and tags that count how often the original was
+missed (missed.py), and the tag that lists it among the cards not yet
+understood (dontget.py).
 
 No aqt here, so it is tested against a real collection.
 """
 
 from __future__ import annotations
 
-from . import missed
+from . import dontget, missed
 
 UNDO_NAME = "Copy Card to Deck"
 
@@ -89,17 +90,30 @@ def fresh_fields(fields) -> list:
     return [missed.strip_marks(value) for value in fields]
 
 
-def fresh_tags(tags, missed_tag: str = missed.DEFAULT_TAG) -> list:
+def _tag_key(tag, default: str) -> str:
+    return ("_".join((tag or "").split()) or default).casefold()
+
+
+def fresh_tags(
+    tags,
+    missed_tag: str = missed.DEFAULT_TAG,
+    dont_get_tag: str = dontget.DEFAULT_TAG,
+) -> list:
     """The original's tags, less those about how the original went:
-    Anki's leech / marked, and the missed-part tag with its children
+    Anki's leech / marked, the missed-part tag with its children
     (missed-part::drill included - a copy is never found and reused as
-    the drill card of the original's missed part)."""
-    mt = "_".join((missed_tag or "").split()).casefold()
-    mt = mt or missed.DEFAULT_TAG
+    the drill card of the original's missed part), and the "don't get
+    it" tag (a copy doesn't join the list of cards not yet understood)."""
+    drop = (
+        _tag_key(missed_tag, missed.DEFAULT_TAG),
+        _tag_key(dont_get_tag, dontget.DEFAULT_TAG),
+    )
     out = []
     for tag in tags:
         low = tag.casefold()
-        if low in _HISTORY_TAGS or low == mt or low.startswith(mt + "::"):
+        if low in _HISTORY_TAGS or any(
+            low == d or low.startswith(d + "::") for d in drop
+        ):
             continue
         out.append(tag)
     return out
@@ -129,7 +143,13 @@ def existing_copies(col, note, deck_id: int) -> list:
     return found
 
 
-def copy_note(col, note, deck_id: int, missed_tag: str = missed.DEFAULT_TAG):
+def copy_note(
+    col,
+    note,
+    deck_id: int,
+    missed_tag: str = missed.DEFAULT_TAG,
+    dont_get_tag: str = dontget.DEFAULT_TAG,
+):
     """Add a fresh copy of `note` to deck `deck_id`; returns the copy.
 
     The copy gets every card its note type makes from the fields (a
@@ -140,7 +160,7 @@ def copy_note(col, note, deck_id: int, missed_tag: str = missed.DEFAULT_TAG):
     """
     dup = col.new_note(note.note_type())
     dup.fields = fresh_fields(note.fields)
-    dup.tags = fresh_tags(note.tags, missed_tag)
+    dup.tags = fresh_tags(note.tags, missed_tag, dont_get_tag)
     undo_pos = col.add_custom_undo_entry(UNDO_NAME)
     try:
         col.add_note(dup, deck_id)

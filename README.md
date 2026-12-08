@@ -244,6 +244,20 @@ AnkiDroid and AnkiMobile too. Cards with a missed part are tagged
 `tag:missed-part` goes over all your weak spots before the exam.
 Ctrl+Z undoes a mark.
 
+**Don't understand a card at all?** Rereading won't fix that, so
+don't keep failing it: press **?** (or click **🤔 Don't get it** next
+to 🗑 Delete note) and the card is set aside, out of your reviews.
+When the session ends you're offered the cards you set aside, and
+until each is dealt with the Decks screen links to them ("🤔 2 cards
+you don't get yet"); they are also under Tools → Snip Occlusion —
+Cards I Don't Get Yet…. That window shows one card at a time with a
+box for what doesn't make sense: **✨ Explain it** has your AI model
+explain it in plain English, with a worked example and a line to
+remember it by, and **📌 Keep it on the card** saves that on the back
+under a "💡 Explanation" button. **✅ Got it** puts the card back into
+your reviews, due today; **✎ Edit card** lets you rewrite or split it.
+Cards on the list carry the tag `dont-get-it`.
+
 ## Configuration
 
 Tools → Add-ons → Snip Occlusion → Config. Options include the drag
@@ -266,6 +280,9 @@ snip_occlusion/
 ├── review_copy.py    # the two ➕ Add to <deck> buttons on the review screen
 ├── missed.py         # missed parts: highlight + drill card (no aqt)
 ├── missed_review.py  # missed parts in the reviewer: H, 🎯 button, menu
+├── dontget.py        # cards you don't get: set aside, explain (no aqt)
+├── dontget_review.py # 🤔 button, ? key, end-of-session reminder, links
+├── dontget_window.py # the "Cards I don't get yet" window
 ├── template.py       # card templates: % -positioned mask divs + CSS
 ├── qgen.py           # AI card drafts: prompt, parsing, HTTP to the model
 ├── qgen_providers.py # where the model runs: local Ollama / hosted presets
